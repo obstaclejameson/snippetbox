@@ -1,0 +1,15 @@
+# Binaries and build artifacts
+/tmp/
+*.exe
+*.test
+*.out
+
+# Environment & local secrets
+.env
+*.pem
+*.key
+
+# Editor folders
+.vscode/
+.idea/
+.DS_Store
