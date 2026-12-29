@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"html/template"
 	"log"
+	"log/slog"
 	"net/http"
 	"strconv"
 )
@@ -46,12 +47,12 @@ func snippetCreate(w http.ResponseWriter, r *http.Request) {
 	w.Write([]byte("Display a form for creting a new snippet"))
 }
 
-func snippetCreatePost(logger *log.Logger) http.HandlerFunc {
+func snippetCreatePost(logger *slog.Logger) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		// w.Header().Add("X-XSS-Protection", "1; mode=block")
 		w.Header()["X-XSS-Protection"] = []string{"1; mode=block"}
 		w.WriteHeader(http.StatusCreated)
 		bytes, _ := w.Write([]byte("Save a new snippet"))
-		logger.Printf("written bytes: %d\n", bytes)
+		logger.Info("written bytes","len", bytes)
 	}
 }
