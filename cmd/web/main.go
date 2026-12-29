@@ -8,8 +8,11 @@ import (
 
 func main() {
 	logger := log.New(os.Stdout, "[Snippet] ", log.LstdFlags)
+	fileServer := http.FileServer(http.Dir("./assets/static/"))
 
 	mux := http.NewServeMux()
+	
+	mux.Handle("GET /static/", http.StripPrefix("/static", fileServer))
 
 	mux.HandleFunc("GET /{$}", home)
 	mux.HandleFunc("GET /snippet/view/{id}", snippetView)
