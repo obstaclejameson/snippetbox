@@ -37,7 +37,7 @@ func (app *application) snippetView(w http.ResponseWriter, r *http.Request) {
 		http.NotFound(w, r)
 		return
 	}
-	msg := fmt.Sprintf("Display a sepcific snippet for ID %d...", id)
+	msg := fmt.Sprintf("Display a sepcific snippet with ID %d...", id)
 	fmt.Fprint(w, msg)
 }
 
@@ -46,9 +46,15 @@ func (app *application) snippetCreate(w http.ResponseWriter, r *http.Request) {
 }
 
 func (app *application) snippetCreatePost(w http.ResponseWriter, r *http.Request) {
-	// w.Header().Add("X-XSS-Protection", "1; mode=block")
-	w.Header()["X-XSS-Protection"] = []string{"1; mode=block"}
-	w.WriteHeader(http.StatusCreated)
-	bytes, _ := w.Write([]byte("Save a new snippet"))
-	app.logger.Info("written bytes", "len", bytes)
+	title := "O snail"
+	content := "O snail\nClimb Mount Fuji,\nBut slowly!\n\n- kobayashi Issa"
+	expires := 7
+
+	id, err := app.snippets.Insert(title, content, expires)
+	if err != nil {
+		app.serverError(w, r, err)
+		return
+	}
+
+	http.Redirect(w, r, fmt.Sprintf("/snippet/view/%d", id), http.StatusSeeOther)
 }
