@@ -1,6 +1,7 @@
 package main
 
 import (
+	"fmt"
 	"net/http"
 	"runtime/debug"
 )
@@ -23,4 +24,19 @@ func (app *application) serverError(w http.ResponseWriter, r *http.Request, err 
 // Request" when there's a problem with the request that the user sent.
 func (app *application) clentError(w http.ResponseWriter, status int) {
 	http.Error(w, http.StatusText(status), status)
+}
+
+func (app *application) render(w http.ResponseWriter, r *http.Request, status int, page string, data tempplateData) error {
+	// Retrieve the appropriate template set from the cache base on the page
+	// name (eg. home.html). If no entry exists in the cache with the name provided
+	// then create new error and call the serverError() - created above
+	ts, ok := app.templateCache[page]
+	if !ok {
+		return fmt.Errorf("the template %s does not exist in the cache", page)
+	}
+
+	// Write the provided status code
+	w.WriteHeader(status)
+
+	return ts.ExecuteTemplate(w, "base", data)
 }
