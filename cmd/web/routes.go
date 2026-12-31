@@ -2,9 +2,9 @@ package main
 
 import "net/http"
 
-func (app *application) routes() *http.ServeMux {
+func (app *application) routes() http.Handler {
 	mux := http.NewServeMux()
-	
+
 	fileServer := http.FileServer(http.Dir("./assets/static/"))
 	mux.Handle("GET /static/", http.StripPrefix("/static", fileServer))
 
@@ -13,5 +13,6 @@ func (app *application) routes() *http.ServeMux {
 	mux.HandleFunc("GET /snippet/create", app.snippetCreate)
 	mux.HandleFunc("POST /snippet/create", app.snippetCreatePost)
 
-	return mux
+	// Wrap mux with commonHeader middleware to add headers for all routes
+	return commonHeaders(mux)
 }
