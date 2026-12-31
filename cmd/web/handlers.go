@@ -18,9 +18,8 @@ func (app *application) home(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	data := tempplateData{
-		Snippets: snippets,
-	}
+	data := app.newTemplateData(r)
+	data.Snippets = snippets
 
 	err = app.render(w, r, http.StatusOK, "home.html", data)
 	if err != nil {
@@ -47,7 +46,8 @@ func (app *application) snippetView(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	data := tempplateData{Snippet: snippet}
+	data := app.newTemplateData(r)
+	data.Snippet = snippet
 
 	err = app.render(w, r, http.StatusOK, "view.html", data)
 	if err != nil {

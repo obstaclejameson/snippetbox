@@ -25,7 +25,9 @@
     <!-- Invoke the navigation tempolate -->
     {{template "nav" .}}
     <main>{{template "main" .}}</main>
-    <footer>Powered by <a href="https://go.dev/">Go</a></footer>
+    <footer>
+      Powered by <a href="https://go.dev/">Go</a> in {{.CurrentYear}}
+    </footer>
     <!-- Javascript file -->
     <script src="/static/js/main.js" type="text/Javascript"></script>
   </body>

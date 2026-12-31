@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"net/http"
 	"runtime/debug"
+	"time"
 )
 
 // serverError helper writes a log entry at Error level (including the request
@@ -49,4 +50,9 @@ func (app *application) render(w http.ResponseWriter, r *http.Request, status in
 
 	_, err = buf.WriteTo(w)
 	return err
+}
+
+// newTemplateData returns a templateData struct initialized with the current year.
+func (app *application) newTemplateData(r *http.Request) tempplateData {
+	return tempplateData{CurrentYear: time.Now().Year()}
 }
