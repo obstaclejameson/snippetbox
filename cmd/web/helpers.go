@@ -1,6 +1,7 @@
 package main
 
 import (
+	"bytes"
 	"fmt"
 	"net/http"
 	"runtime/debug"
@@ -35,8 +36,17 @@ func (app *application) render(w http.ResponseWriter, r *http.Request, status in
 		return fmt.Errorf("the template %s does not exist in the cache", page)
 	}
 
+	buf := new(bytes.Buffer)
+
+	// Write template first into a buffer, if there's an error return error else wrtie to ResponseWriter
+	err := ts.ExecuteTemplate(buf, "base", data)
+	if err != nil {
+		return err
+	}
+
 	// Write the provided status code
 	w.WriteHeader(status)
 
-	return ts.ExecuteTemplate(w, "base", data)
+	_, err = buf.WriteTo(w)
+	return err
 }
