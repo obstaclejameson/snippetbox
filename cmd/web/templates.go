@@ -4,6 +4,7 @@ import (
 	"html/template"
 	"log"
 	"path/filepath"
+	"time"
 
 	"github.com/obstaclejameson/snippetbox/internal/models"
 )
@@ -12,6 +13,14 @@ type tempplateData struct {
 	CurrentYear int
 	Snippet     models.Snippet
 	Snippets    []models.Snippet
+}
+
+func humanDate(t time.Time) string {
+	return t.Format("02 Jan 2006 at 15:04")
+}
+
+var functions = template.FuncMap{
+	"humanDate": humanDate,
 }
 
 func newTemplateCache() (map[string]*template.Template, error) {
@@ -31,7 +40,7 @@ func newTemplateCache() (map[string]*template.Template, error) {
 		name := filepath.Base(page)
 
 		// Parse the base template file in the template set.
-		ts, err := template.ParseFiles("./assets/html/base.html")
+		ts, err := template.New(name).Funcs(functions).ParseFiles("./assets/html/base.html")
 		if err != nil {
 			return nil, err
 		}
