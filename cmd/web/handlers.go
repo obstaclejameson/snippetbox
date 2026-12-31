@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"net/http"
 	"strconv"
+	"text/template"
 
 	"github.com/obstaclejameson/snippetbox/internal/models"
 )
@@ -22,24 +23,24 @@ func (app *application) home(w http.ResponseWriter, r *http.Request) {
 		fmt.Fprintf(w, "%+v\n", snippet)
 	}
 
-	// files := []string{
-	// 	"./assets/html/base.html",
-	// 	"./assets/html/partials/nav.html",
-	// 	"./assets/html/pages/home.html",
-	// }
+	files := []string{
+		"./assets/html/base.html",
+		"./assets/html/partials/nav.html",
+		"./assets/html/pages/home.html",
+	}
 
-	// ts, err := template.ParseFiles(files...)
-	// if err != nil {
-	// 	app.logger.Error(err.Error(), "method", r.Method, "url", r.URL.RequestURI())
-	// 	app.serverError(w, r, err)
-	// 	return
-	// }
+	ts, err := template.ParseFiles(files...)
+	if err != nil {
+		app.logger.Error(err.Error(), "method", r.Method, "url", r.URL.RequestURI())
+		app.serverError(w, r, err)
+		return
+	}
 
-	// err = ts.ExecuteTemplate(w, "base", nil)
-	// if err != nil {
-	// 	app.logger.Error(err.Error(), "method", r.Method, "url", r.URL.RequestURI())
-	// 	app.serverError(w, r, err)
-	// }
+	err = ts.ExecuteTemplate(w, "base", nil)
+	if err != nil {
+		app.logger.Error(err.Error(), "method", r.Method, "url", r.URL.RequestURI())
+		app.serverError(w, r, err)
+	}
 }
 
 func (app *application) snippetView(w http.ResponseWriter, r *http.Request) {
@@ -60,7 +61,25 @@ func (app *application) snippetView(w http.ResponseWriter, r *http.Request) {
 		}
 		return
 	}
-	fmt.Fprintf(w, "%+v", snippet)
+
+	files := []string{
+		"./assets/html/base.html",
+		"./assets/html/partials/nav.html",
+		"./assets/html/pages/view.html",
+	}
+
+	ts, err := template.ParseFiles(files...)
+	if err != nil {
+		app.serverError(w, r, err)
+		return
+	}
+
+	data := tempplateData{Snippet: snippet}
+
+	err = ts.ExecuteTemplate(w, "base", data)
+	if err != nil {
+		app.serverError(w, r, err)
+	}
 }
 
 func (app *application) snippetCreate(w http.ResponseWriter, r *http.Request) {
