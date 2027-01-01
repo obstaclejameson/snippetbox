@@ -63,9 +63,23 @@ func (app *application) snippetCreate(w http.ResponseWriter, r *http.Request) {
 }
 
 func (app *application) snippetCreatePost(w http.ResponseWriter, r *http.Request) {
-	title := "O snail"
-	content := "O snail\nClimb Mount Fuji,\nBut slowly!\n\n- kobayashi Issa"
-	expires := 7
+	// Limit the request body size to 4096 bytes
+	// Default is 10MB but for enctype="multipart/form-data" there's no default limit
+	// r.Body = http.MaxBytesReader(w, r.Body, 4096)
+
+	// r.ParseForm adds data from POST,PUT,PATCH request bodies to the r.PostForm map
+	err := r.ParseForm()
+	if err != nil {
+		app.clientError(w, http.StatusBadRequest)
+		return
+	}
+	title := r.PostForm.Get("title")
+	content := r.PostForm.Get("content")
+	expires, err := strconv.Atoi(r.PostForm.Get("expires"))
+	if err != nil {
+		app.clientError(w, http.StatusBadRequest)
+		return
+	}
 
 	id, err := app.snippets.Insert(title, content, expires)
 	if err != nil {
